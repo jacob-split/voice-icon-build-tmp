@@ -1,0 +1,27 @@
+name: Compile adaptive app icon
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-icon:
+    name: Compile Voice Icon Composer assets
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and validate native appearances
+        run: bash scripts/compile_icon_assets.sh "$RUNNER_TEMP/voice-adaptive-icon"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-adaptive-icon
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/voice-adaptive-icon/Assets.car
+            ${{ runner.temp }}/voice-adaptive-icon/AppIcon.icns
+            ${{ runner.temp }}/voice-adaptive-icon/assetcatalog-generated-info.plist
+            ${{ runner.temp }}/voice-adaptive-icon/assetcatalog-info.json
+            ${{ runner.temp }}/voice-adaptive-icon/manifest.sha256
